@@ -32,6 +32,10 @@ type SpeechRequest struct {
 	ResponseFormat string  `json:"response_format,omitempty"`
 	Speed          float64 `json:"speed,omitempty"`
 	StreamFormat   string  `json:"stream_format,omitempty"`
+	// Raw が true の場合、input は既に音声記号列であるものとして
+	// AqKanji2Koe 変換をスキップし、そのまま音声合成に渡す。
+	// アクセント記号などを直接指定したい場合に使う。
+	Raw bool `json:"raw,omitempty"`
 }
 
 func main() {
@@ -117,14 +121,21 @@ func main() {
 		}
 
 		// 入力テキストをかな音声記号列に変換
-		akMu.Lock()
-		koe, err := ak.Convert(req.Input)
-		akMu.Unlock()
-		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{
-				"error": fmt.Sprintf("convert failed: %v", err),
-			})
-			return
+		// Raw モードでは input が既に音声記号列なので変換しない
+		var koe string
+		if req.Raw {
+			koe = req.Input
+		} else {
+			akMu.Lock()
+			converted, err := ak.Convert(req.Input)
+			akMu.Unlock()
+			if err != nil {
+				c.JSON(http.StatusInternalServerError, gin.H{
+					"error": fmt.Sprintf("convert failed: %v", err),
+				})
+				return
+			}
+			koe = converted
 		}
 
 		// 速度を100倍して整数に変換（1.0 → 100, 2.0 → 200）

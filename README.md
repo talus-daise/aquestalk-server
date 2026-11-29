@@ -52,6 +52,7 @@ curl http://localhost:8080/v1/audio/speech \
 - `input` (string): 合成するテキスト。
 - `response_format` (string): 固定値 `wav`。それ以外はエラーとなります。
 - `speed` (float): 音声の速度。0.5から3.0の間の値で指定します。
+- `raw` (boolean, 任意): `true` の場合、`input` は既に音声記号列であるものとして、内部のテキスト変換処理をスキップし、そのまま音声合成に渡します。アクセント記号 (`'`) などの音声記号を直接指定したい場合に使います。省略時は `false`。
 
 ## 内部テキスト変換処理
 
